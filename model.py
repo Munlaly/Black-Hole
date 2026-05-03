@@ -30,17 +30,9 @@ class GameModel(QObject):
     gameOver = Signal(int)  # winner
     boardReset = Signal(int, list, int)  # size, grid, current_turn
 
-    def __init__(self, size: int):
+    def __init__(self):
         super().__init__()
-
-        self.__size: int = size
-        self.__player_turn: Players = Players.PLAYER1
-        self.__game_phase: Game_Phases = Game_Phases.SETUP
-
-        self.__p1_score: int = 0
-        self.__p2_score: int = 0
-
-        self.generate_board()
+        self.__game_phase = Game_Phases.SETUP
 
     def __genCell(self, row: int, col: int) -> Cell_Types:
         """Generates the cell based on the position"""
@@ -53,7 +45,7 @@ class GameModel(QObject):
         else:
             return Cell_Types.EMPTY
 
-    def generate_board(self):
+    def __generate_board(self):
         """Initializes the game board"""
         self.__board = [
             [self.__genCell(row, col) for col in range(self.__size)]
@@ -135,4 +127,15 @@ class GameModel(QObject):
 
         # Flip turns
         self.__player_turn = Players(self.__player_turn.value ^ 1)
-        self.turnChanged.emit(self.__player_turn)
+        self.turnChanged.emit(self.__player_turn.value)
+
+    def new_game(self, size: int):
+        """Initializes a new game"""
+        self.__size: int = size
+        self.__player_turn: Players = Players.PLAYER1
+        self.__game_phase: Game_Phases = Game_Phases.IN_PROGRESS
+        self.__p1_score: int = 0
+        self.__p2_score: int = 0
+
+        self.__generate_board()
+        self.boardReset.emit(size, self.__board, self.__player_turn.value)
