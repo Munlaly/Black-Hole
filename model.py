@@ -22,10 +22,8 @@ class Players(Enum):
 
 class GameModel(QObject):
 
-    shipMoved = Signal(
-        tuple[int, int], tuple[int, int]
-    )  # (start_r, start_c), (end_r, end_c)
-    shipCaptured = Signal(int, tuple[int, int])  # player, (row, col)
+    shipMoved = Signal(tuple, tuple)  # (start_r, start_c), (end_r, end_c)
+    shipCaptured = Signal(int, tuple)  # player, (row, col)
     turnChanged = Signal(int)  # new_player
     gameOver = Signal(int)  # winner
     boardReset = Signal(int, list, int)  # size, grid, current_turn
