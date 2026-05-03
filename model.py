@@ -106,7 +106,7 @@ class GameModel(QObject):
 
         self.__evaluate_move(fell_in_hole, (curr_r, curr_c))
 
-    def __evaluate_move(self, fell_in_hole: bool, destination: tuple[int, int]):
+    def __evaluate_move(self, fell_in_hole: bool, destination: tuple[int, int]) -> None:
         """Updates the player scores, checks for winner and flips turn"""
         if fell_in_hole:
             if self.__player_turn == Players.PLAYER1:
@@ -129,7 +129,7 @@ class GameModel(QObject):
         self.__player_turn = Players(self.__player_turn.value ^ 1)
         self.turnChanged.emit(self.__player_turn.value)
 
-    def new_game(self, size: int):
+    def new_game(self, size: int) -> None:
         """Initializes a new game"""
         self.__size: int = size
         self.__player_turn: Players = Players.PLAYER1
@@ -139,3 +139,11 @@ class GameModel(QObject):
 
         self.__generate_board()
         self.boardReset.emit(size, self.__board, self.__player_turn.value)
+
+    @property
+    def size(self) -> int:
+        return self.__size
+
+    def __getitem__(self, key: tuple[int, int]) -> Cell_Types:
+        row, col = key
+        return self.__board[row][col]
