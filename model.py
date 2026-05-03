@@ -144,6 +144,10 @@ class GameModel(QObject):
     def size(self) -> int:
         return self.__size
 
+    @property
+    def current_player(self) -> int:
+        return self.__player_turn.value
+
     def __getitem__(self, key: tuple[int, int]) -> Cell_Types:
         row, col = key
         return self.__board[row][col]

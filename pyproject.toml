@@ -1,7 +1,14 @@
 [project]
-name = "Black Hole"
+name = "Black_Hole"
 version = "0.1.0"
 description = "Spaceship game"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "pyside6>=6.11.0",
+    "pytest>=9.0.3",
+]
+[tool.pytest.ini_options]
+pythonpath = [
+  "."
+]
