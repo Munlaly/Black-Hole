@@ -22,8 +22,10 @@ class Players(Enum):
 
 class GameModel(QObject):
 
-    shipMoved = Signal(int, int, int, int)  # start_r, start_c, end_r, end_c
-    shipCaptured = Signal(int, int, int)  # player, row, col
+    shipMoved = Signal(
+        tuple[int, int], tuple[int, int]
+    )  # (start_r, start_c), (end_r, end_c)
+    shipCaptured = Signal(int, tuple[int, int])  # player, (row, col)
     turnChanged = Signal(int)  # new_player
     gameOver = Signal(int)  # winner
     boardReset = Signal(int, list, int)  # size, grid, current_turn
@@ -35,8 +37,8 @@ class GameModel(QObject):
         self.__player_turn: Players = Players.PLAYER1
         self.__game_phase: Game_Phases = Game_Phases.SETUP
 
-        self.p1_score: int = 0
-        self.p2_score: int = 0
+        self.__p1_score: int = 0
+        self.__p2_score: int = 0
 
         self.generate_board()
 
@@ -66,6 +68,7 @@ class GameModel(QObject):
         start_r, start_c = start_pos
         d_row, d_col = direction
 
+        # Check if player matches with his ship type
         cell_val = self.__board[start_r][start_c]
         if (
             self.__player_turn == Players.PLAYER1
@@ -76,6 +79,7 @@ class GameModel(QObject):
         ):
             return
 
+        # Moved the ship to the selected direction until possible
         curr_r, curr_c = start_r, start_c
         fell_in_hole = False
         while True:
@@ -99,30 +103,36 @@ class GameModel(QObject):
         if curr_r == start_r and curr_c == start_c:
             return
 
+        # Update ship position and send shipMoved signal to View
         moving_ship = self.__board[start_r][start_c]
         self.__board[start_r][start_c] = Cell_Types.EMPTY
 
+        if not fell_in_hole:
+            self.__board[curr_r][curr_c] = moving_ship
+
+        self.shipMoved.emit(start_pos, (curr_r, curr_c))
+
+        self.__evaluate_move(fell_in_hole, (curr_r, curr_c))
+
+    def __evaluate_move(self, fell_in_hole: bool, destination: tuple[int, int]):
+        """Updates the player scores, checks for winner and flips turn"""
         if fell_in_hole:
-
             if self.__player_turn == Players.PLAYER1:
-                self.p1_score += 1
+                self.__p1_score += 1
             else:
-                self.p2_score += 1
+                self.__p2_score += 1
 
-            self.shipCaptured.emit(self.__player_turn.value, curr_r, curr_c)
+            self.shipCaptured.emit(self.__player_turn.value, destination)
 
-            win_target = (self.__size - 1) // 2
-            if self.p1_score == win_target or self.p2_score == win_target:
+            # Check if the current player has won
+            if (
+                self.__p1_score >= self.__size // 2
+                or self.__p2_score >= self.__size // 2
+            ):
                 self.__game_phase = Game_Phases.FINISHED
                 self.gameOver.emit(self.__player_turn.value)
                 return
-        else:
-            self.__board[curr_r][curr_c] = moving_ship
-            self.shipMoved.emit(start_r, start_c, curr_r, curr_c)
 
-        if self.__player_turn == Players.PLAYER1:
-            self.__player_turn = Players.PLAYER2
-        else:
-            self.__player_turn = Players.PLAYER1
-
-        self.turnChanged.emit(self.__player_turn.value)
+        # Flip turns
+        self.__player_turn = Players(self.__player_turn.value ^ 1)
+        self.turnChanged.emit(self.__player_turn)
