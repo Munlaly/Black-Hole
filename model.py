@@ -138,6 +138,42 @@ class GameModel(QObject):
         self.__generate_board()
         self.boardReset.emit(size, self.__board, self.__player_turn.value)
 
+    def serialize(self) -> dict:
+        """Serialzies the game state into a dict"""
+        return {
+            "size": self.__size,
+            "player_turn": self.__player_turn.value,
+            "game_phase": self.__game_phase.value,
+            "p1_score": self.__p1_score,
+            "p2_score": self.__p2_score,
+            "board": [[cell.value for cell in row] for row in self.__board],
+        }
+
+    def deserialize(self, game_data: dict) -> bool:
+        """Constructs the game state from a dict"""
+        try:
+            self.__size = game_data["size"]
+            self.__player_turn = Players(game_data["player_turn"])
+            self.__game_phase = Game_Phases(game_data["game_phase"])
+            self.__p1_score = game_data["p1_score"]
+            self.__p2_score = game_data["p2_score"]
+
+            self.__board = [[Cell_Types(cell) for cell in row] for row in self.__board]
+
+            self.boardReset.emit(self.__size, self.__board, self.__player_turn.value)
+
+            return True
+
+        except KeyError as e:
+            print(f"Save file is corrupted. Missing key: {e}")
+            return False
+        except ValueError as e:
+            print(f"Save file contains invalid Enum data: {e}")
+            return False
+        except Exception as e:
+            print(f"An unexpected error occurred while loading: {e}")
+            return False
+
     @property
     def size(self) -> int:
         return self.__size
