@@ -26,7 +26,7 @@ def load_game(filename: str) -> dict:
             return json.load(file)
     except Exception as e:
         print(f"Failed to load game: {e}")
-        return None
+        return {}
 
 
 def clean_filename(filename: str) -> str:
