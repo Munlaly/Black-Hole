@@ -158,7 +158,9 @@ class GameModel(QObject):
             self.__p1_score = game_data["p1_score"]
             self.__p2_score = game_data["p2_score"]
 
-            self.__board = [[Cell_Types(cell) for cell in row] for row in self.__board]
+            self.__board = [
+                [Cell_Types(cell) for cell in row] for row in game_data["board"]
+            ]
 
             self.boardReset.emit(self.__size, self.__board, self.__player_turn.value)
 

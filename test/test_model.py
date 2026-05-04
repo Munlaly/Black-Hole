@@ -45,6 +45,8 @@ def test_initialization(mock_model: GameModel) -> None:
             else:
                 assert mock_model[row, col] == Cell_Types.EMPTY
 
+    return
+
 
 def test_move_others_ship(mock_model: GameModel) -> None:
     """Try to move other player's ship"""
@@ -76,6 +78,8 @@ def test_move_others_ship(mock_model: GameModel) -> None:
     # Turn hasn't been flipped
     assert mock_model.current_player == Players.PLAYER2.value
 
+    return
+
 
 def test_move_empty_cell(mock_model: GameModel) -> None:
     """Tests if the ship is moved correctly"""
@@ -85,6 +89,8 @@ def test_move_empty_cell(mock_model: GameModel) -> None:
 
     # Turn didn't change
     assert mock_model.current_player == Players.PLAYER1.value
+
+    return
 
 
 def test_edge_collision(mock_model: GameModel) -> None:
@@ -99,6 +105,8 @@ def test_edge_collision(mock_model: GameModel) -> None:
     assert mock_model[1, 1] == Cell_Types.EMPTY
     # Turn is fliped
     assert mock_model.current_player == Players.PLAYER2.value
+
+    return
 
 
 def test_ship_collision(mock_model: GameModel) -> None:
@@ -116,6 +124,8 @@ def test_ship_collision(mock_model: GameModel) -> None:
     assert mock_model[0, 0] == Cell_Types.EMPTY
     # Turn is fliped
     assert mock_model.current_player == Players.PLAYER2.value
+
+    return
 
 
 def test_black_hole_capture(mock_model: GameModel) -> None:
@@ -144,6 +154,8 @@ def test_black_hole_capture(mock_model: GameModel) -> None:
     assert len(captured_signals) == 1
     assert captured_signals[0] == (Players.PLAYER1.value, (2, 2))
 
+    return
+
 
 def test_game_over_condition(mock_model: GameModel):
     """Test that the game ends when a player reaches the required score"""
@@ -168,3 +180,5 @@ def test_game_over_condition(mock_model: GameModel):
 
     # game_phase is set to FINISHED
     assert mock_model._GameModel__game_phase == Game_Phases.FINISHED
+
+    return

@@ -19,7 +19,8 @@ def get_save_list() -> list[str]:
 def load_game(filename: str) -> dict:
     """Loads a game state dictionary from a JSON file."""
 
-    file_path = SAVE_DIR / f"{filename}.json"
+    cleaned_filename = clean_filename(filename)
+    file_path = SAVE_DIR / f"{cleaned_filename}.json"
     try:
         with open(file_path, "r") as file:
             return json.load(file)
