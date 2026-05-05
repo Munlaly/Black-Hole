@@ -5,6 +5,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QLabel,
     QLayout,
+    QLineEdit,
+    QFormLayout,
 )
 
 from PySide6.QtCore import Qt, Signal
@@ -68,5 +70,97 @@ class WelcomeScreen(QWidget):
         painter.fillRect(self.rect(), gradient)
 
 
+class SetupScreen(QWidget):
+
+    # Signal
+    startGameClicked = Signal(int, str, str)
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+
+        # Create Widgets
+        self.__title: QLabel = QLabel("Game Setup", self)
+
+        self.__p1_label: QLabel = QLabel("Player 1 Name:", self)
+        self.__p1_input: QLineEdit = QLineEdit(self)
+        self.__p1_input.setText("Player 1")
+
+        self.__p2_label: QLabel = QLabel("Player 2 Name:", self)
+        self.__p2_input: QLineEdit = QLineEdit(self)
+        self.__p2_input.setText("Player 2")
+
+        self.__size_label: QLabel = QLabel("Board Size", self)
+
+        self.__size_input: QSpinBox = QSpinBox(self)
+        self.__size_input.setMinimum(5)
+        self.__size_input.setMaximum(9)
+        self.__size_input.setSingleStep(2)
+
+        self.__start_btn: QPushButton = QPushButton("Start Game", self)
+
+        # Style Widgets
+        title_font = self.__title.font()
+        title_font.setPointSize(36)
+        title_font.setBold(True)
+        self.__title.setFont(title_font)
+
+        palette = self.__title.palette()
+        palette.setColor(self.__title.foregroundRole(), QColor("#ffffff"))
+        self.__title.setPalette(palette)
+        self.__title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.__title.setContentsMargins(0, 0, 0, 30)
+
+        label_font = self.__p1_label.font()
+        label_font.setPointSize(14)
+        for label in [self.__p1_label, self.__p2_label, self.__size_label]:
+            label.setPalette(palette)
+            label.setFont(label_font)
+
+        # Add widgets lo layout
+        self.__main_layout: QVBoxLayout = QVBoxLayout()
+        self.__main_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.__form_layout: QFormLayout = QFormLayout()
+        self.__form_layout.addRow(self.__p1_label, self.__p1_input)
+        self.__form_layout.addRow(self.__p2_label, self.__p2_input)
+        self.__form_layout.addRow(self.__size_label, self.__size_input)
+
+        self.__main_layout.addWidget(self.__title)
+        self.__main_layout.addLayout(self.__form_layout)
+
+        self.__main_layout.addSpacing(20)
+        self.__main_layout.addWidget(self.__start_btn)
+
+        self.setLayout(self.__main_layout)
+
+        # Connect Signals
+        self.__start_btn.clicked.connect(self.__submit)
+
+    def __submit(self):
+        """Reads the inputs and emits the signal."""
+        size = self.__size_input.value()
+        p1_name = self.__p1_input.text().strip()
+        p2_name = self.__p2_input.text().strip()
+
+        if not p1_name:
+            p1_name = "Player 1"
+
+        if not p2_name:
+            p2_name = "Player 2"
+
+        self.startGameClicked.emit(size, p1_name, p2_name)
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        """Fires whenever the window needs to be drawn."""
+        painter = QPainter(self)
+        gradient = QLinearGradient(0, 0, self.width(), self.height())
+
+        gradient.setColorAt(0.0, QColor("#0b0c10"))
+        gradient.setColorAt(0.5, QColor("#000000"))
+        gradient.setColorAt(1.0, QColor("#1f102a"))
+
+        painter.fillRect(self.rect(), gradient)
+
+
 if __name__ == "__main__":
-    run(WelcomeScreen)
+    run(SetupScreen)
