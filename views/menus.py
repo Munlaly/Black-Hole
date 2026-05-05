@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QLayout,
     QLineEdit,
     QFormLayout,
+    QListWidget,
 )
 
 from PySide6.QtCore import Qt, Signal
@@ -19,6 +20,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 
 from run import run
+import persistence
 
 
 class WelcomeScreen(QWidget):
@@ -162,5 +164,75 @@ class SetupScreen(QWidget):
         painter.fillRect(self.rect(), gradient)
 
 
+class LoadScreen(QWidget):
+    # Signal
+    loadGameClicked = Signal(str)
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+
+        # Create Widgets
+        self.__title: QLabel = QLabel("Select game to load!", self)
+        self.__save_list: QListWidget = QListWidget(self)
+        saves = persistence.get_save_list()
+        self.__save_list.addItems(saves)
+        self.__load_btn: QPushButton = QPushButton("Load Game", self)
+
+        # Style Widgets
+        title_font = self.__title.font()
+        title_font.setPointSize(36)
+        title_font.setBold(True)
+        self.__title.setFont(title_font)
+
+        palette = self.__title.palette()
+        palette.setColor(self.__title.foregroundRole(), QColor("#ffffff"))
+        self.__title.setPalette(palette)
+        self.__title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.__title.setContentsMargins(0, 0, 0, 30)
+
+        self.__save_list.setPalette(palette)
+        list_font = self.__save_list.font()
+        list_font.setPointSize(14)
+        self.__save_list.setFont(list_font)
+        self.__save_list.setStyleSheet(
+            "background-color: rgba(0, 0, 0, 100); border: 2px solid #45f3ff; border-radius: 10px; padding: 10px;"
+        )
+
+        # Add Widgets to layout
+        self.__layout: QLayout = QVBoxLayout()
+        self.__layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.__layout.addWidget(self.__title)
+        self.__layout.addWidget(self.__save_list)
+        self.__layout.addSpacing(20)
+        self.__layout.addWidget(self.__load_btn)
+
+        self.setLayout(self.__layout)
+
+        # Connect signal
+        self.__load_btn.clicked.connect(self.__load)
+
+    def __load(self):
+        """Finds out which item is selected and emits the signal."""
+        selected_items = self.__save_list.selectedItems()
+
+        if len(selected_items) > 0:
+            selected_game = selected_items[0].text()
+            self.loadGameClicked.emit(selected_game)
+        else:
+            print("Please select a save file first!")
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        """Fires whenever the window needs to be drawn."""
+        painter = QPainter(self)
+        gradient = QLinearGradient(0, 0, self.width(), self.height())
+
+        gradient.setColorAt(0.0, QColor("#0b0c10"))
+        gradient.setColorAt(0.5, QColor("#000000"))
+        gradient.setColorAt(1.0, QColor("#1f102a"))
+
+        painter.fillRect(self.rect(), gradient)
+
+
 if __name__ == "__main__":
-    run(SetupScreen)
+    run(LoadScreen)
