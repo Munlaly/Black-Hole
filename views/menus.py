@@ -174,8 +174,6 @@ class LoadScreen(QWidget):
         # Create Widgets
         self.__title: QLabel = QLabel("Select game to load!", self)
         self.__save_list: QListWidget = QListWidget(self)
-        saves = persistence.get_save_list()
-        self.__save_list.addItems(saves)
         self.__load_btn: QPushButton = QPushButton("Load Game", self)
 
         # Style Widgets
@@ -211,6 +209,12 @@ class LoadScreen(QWidget):
 
         # Connect signal
         self.__load_btn.clicked.connect(self.__load)
+
+    def update_list(self) -> None:
+        """Updates the list of the save files by recreating the list."""
+        self.__save_list.clear()
+        saves = persistence.get_save_list()
+        self.__save_list.addItems(saves)
 
     def __load(self):
         """Finds out which item is selected and emits the signal."""
