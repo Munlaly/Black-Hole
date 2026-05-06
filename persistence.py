@@ -1,7 +1,8 @@
 from pathlib import Path
 import json
 
-SAVE_DIR = Path("saves")
+ROOT_DIR = Path(__file__).parent
+SAVE_DIR = ROOT_DIR / "saves"
 
 
 def _ensure_save_dir() -> None:
