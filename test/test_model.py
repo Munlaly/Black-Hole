@@ -52,7 +52,7 @@ def test_move_others_ship(mock_model: GameModel) -> None:
     """Try to move other player's ship"""
 
     # Try to move Player2's ship when it's Player1' turn
-    mock_model.move_ship((4, 0), (-1, 0))
+    assert mock_model.move_ship((4, 0), (-1, 0)) == False
 
     # Cell hasn't changed
     assert mock_model[4, 0] == Cell_Types.PLAYER2_SHIP
@@ -67,7 +67,7 @@ def test_move_others_ship(mock_model: GameModel) -> None:
     mock_model._GameModel__player_turn = Players.PLAYER2
 
     # Try to move Player2's ship when it's Player1' turn
-    mock_model.move_ship((0, 0), (1, 0))
+    assert mock_model.move_ship((0, 0), (1, 0)) == False
 
     # Cell hasn't changed
     assert mock_model[0, 0] == Cell_Types.PLAYER1_SHIP
@@ -85,7 +85,7 @@ def test_move_empty_cell(mock_model: GameModel) -> None:
     """Tests if the ship is moved correctly"""
 
     # Try to move empty cell
-    mock_model.move_ship((0, 1), (1, 0))
+    assert mock_model.move_ship((0, 1), (1, 0)) == False
 
     # Turn didn't change
     assert mock_model.current_player == Players.PLAYER1.value
@@ -97,7 +97,7 @@ def test_edge_collision(mock_model: GameModel) -> None:
     """Test that a ship stops at the edge"""
 
     # Move ship at (1,1) left
-    mock_model.move_ship((1, 1), (0, -1))
+    assert mock_model.move_ship((1, 1), (0, -1)) == True
 
     # Ship arrived to left -> (1,0)
     assert mock_model[1, 0] == Cell_Types.PLAYER1_SHIP
@@ -114,7 +114,7 @@ def test_ship_collision(mock_model: GameModel) -> None:
 
     # Move ship from (0,0) right
     # There is a ship at (0,4), so it should stop at (0,3)
-    mock_model.move_ship((0, 0), (0, 1))
+    assert mock_model.move_ship((0, 0), (0, 1)) == True
 
     # Ship stped at (0, 3)
     assert mock_model[0, 3] == Cell_Types.PLAYER1_SHIP
@@ -138,11 +138,11 @@ def test_black_hole_capture(mock_model: GameModel) -> None:
     )
 
     # Player1 moves from (1,1) to (1,2)
-    mock_model.move_ship((1, 1), (0, 1))
+    assert mock_model.move_ship((1, 1), (0, 1)) == True
     # Player2 moves from (3, 1) to (3, 0) just to waste a turn
-    mock_model.move_ship((3, 1), (0, -1))
+    assert mock_model.move_ship((3, 1), (0, -1)) == True
     # Player1 moves from (1,2) to (2,2) the black hole
-    mock_model.move_ship((1, 2), (1, 0))
+    assert mock_model.move_ship((1, 2), (1, 0)) == True
 
     # Original cell is empty
     assert mock_model[1, 2] == Cell_Types.EMPTY
@@ -168,11 +168,11 @@ def test_game_over_condition(mock_model: GameModel):
     mock_model.gameOver.connect(lambda winner: game_over_signals.append(winner))
 
     # Player1 moves from (1,1) to (1,2)
-    mock_model.move_ship((1, 1), (0, 1))
+    assert mock_model.move_ship((1, 1), (0, 1)) == True
     # Player2 moves from (3, 1) to (3, 0) just to waste a turn
-    mock_model.move_ship((3, 1), (0, -1))
+    assert mock_model.move_ship((3, 1), (0, -1)) == True
     # Player1 moves from (1,2) to (2,2) the black hole
-    mock_model.move_ship((1, 2), (1, 0))
+    assert mock_model.move_ship((1, 2), (1, 0)) == True
 
     # Game ended
     assert len(game_over_signals) == 1
