@@ -32,15 +32,18 @@ class GameBoard(QWidget):
         self.__selected_cell: tuple[int, int] | None = None
         self.__buttons: list[list[QPushButton]] = []
 
+        self.__p1_name = "Player 1"
+        self.__p2_name = "Player 2"
+
         self.__layout: QLayout = QVBoxLayout()
         self.__layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         # Header
         self.__header_layout = QHBoxLayout()
 
-        self.__p1_score_label = QLabel("Player 1: 0")
-        self.__turn_label = QLabel("Player 1's Turn")
-        self.__p2_score_label = QLabel("Player 2: 0")
+        self.__p1_score_label = QLabel()
+        self.__turn_label = QLabel()
+        self.__p2_score_label = QLabel()
 
         # Style Header
         header_font = self.__turn_label.font()
@@ -162,15 +165,15 @@ class GameBoard(QWidget):
         size = self.__model.size
 
         # Update header
-        current_player = (
-            "Player 1"
+        current_player_name = (
+            self.__p1_name
             if self.__model.current_player == Players.PLAYER1.value
-            else "Player 2"
+            else self.__p2_name
         )
 
-        self.__turn_label.setText(f"{current_player}'s Turn")
-        self.__p1_score_label.setText(f"Player 1: {self.__model.p1_score}")
-        self.__p2_score_label.setText(f"Player 2: {self.__model.p2_score}")
+        self.__turn_label.setText(f"{current_player_name}'s Turn")
+        self.__p1_score_label.setText(f"{self.__p1_name}: {self.__model.p1_score}")
+        self.__p2_score_label.setText(f"{self.__p2_name}: {self.__model.p2_score}")
 
         # Iterate over the buttons and set them
         for row in range(size):
@@ -210,6 +213,8 @@ class GameBoard(QWidget):
         self.__p1_score_label.setText(f"{p1_name}: 0")
         self.__p2_score_label.setText(f"{p2_name}: 0")
         self.__turn_label.setText(f"{p1_name}'s Turn")
+        self.__p1_name = p1_name
+        self.__p2_name = p2_name
 
         self.__clear_grid()
 
