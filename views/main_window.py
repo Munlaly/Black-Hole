@@ -4,6 +4,7 @@ from PySide6.QtCore import Signal, Qt
 
 import sys
 from pathlib import Path
+from enum import Enum
 
 sys.path.append(str(Path(__file__).parent.parent))
 
@@ -12,6 +13,13 @@ from persistence import *
 from model import Game_Phases, GameModel, Players
 from menus import *
 from game_board import GameBoard
+
+
+class Screens(Enum):
+    WELCOME = 0
+    SETUP = 1
+    LOAD = 2
+    GAME_BOARD = 3
 
 
 class MainWindow(
@@ -43,7 +51,7 @@ class MainWindow(
         self.__layout.addWidget(self.__load_screen)
         self.__layout.addWidget(self.__game_board)
 
-        self.__layout.setCurrentIndex(0)
+        self.__layout.setCurrentIndex(Screens.WELCOME.value)
 
         self.__connect_signals()
 
@@ -61,12 +69,12 @@ class MainWindow(
 
     def __show_setup_screen(self):
         """Triggers when setup screen opens"""
-        self.__layout.setCurrentIndex(1)
+        self.__layout.setCurrentIndex(Screens.SETUP.value)
 
     def __show_load_screen(self):
         """Triggers when load screen opens"""
         self.__load_screen.update_list()
-        self.__layout.setCurrentIndex(2)
+        self.__layout.setCurrentIndex(Screens.LOAD.value)
 
     def __start_new_game(self, size: int, p1_name: str, p2_name: str):
         """Triggers when new game starts"""
@@ -75,7 +83,7 @@ class MainWindow(
 
         self.__game_board.generate_board(p1_name, p2_name)
 
-        self.__layout.setCurrentIndex(3)
+        self.__layout.setCurrentIndex(Screens.GAME_BOARD.value)
 
     def __load_game(self, filename: str):
         """Triggers when game is loading"""
@@ -86,7 +94,7 @@ class MainWindow(
 
             if success:
                 self.__game_board.generate_board("Player 1", "Player 2")
-                self.__layout.setCurrentIndex(3)
+                self.__layout.setCurrentIndex(Screens.GAME_BOARD.value)
                 return
 
         # If loading fails, show an error popup
@@ -103,10 +111,18 @@ class MainWindow(
         msg.setWindowTitle("Game Over!")
         msg.setText(f"{winner_name} won the game!")
         msg.setIcon(QMessageBox.Icon.Information)
+
+        # Add custom buttons
+        menu_btn = msg.addButton("Main Menu", QMessageBox.ButtonRole.AcceptRole)
+        stay_btn = msg.addButton("View Board", QMessageBox.ButtonRole.RejectRole)
+
         msg.exec()
 
-        # Send players back to the main menu
-        self.__layout.setCurrentIndex(0)
+        clicked_button = msg.clickedButton()
+        if msg.buttonRole(clicked_button) == QMessageBox.ButtonRole.AcceptRole:
+            self.__layout.setCurrentIndex(Screens.WELCOME.value)
+        else:
+            pass
 
 
 if __name__ == "__main__":
