@@ -28,7 +28,9 @@ class GameModel(QObject):
     gameOver = Signal(int)  # winner
     boardReset = Signal(int, list, int)  # size, grid, current_turn
 
-    def __init__(self):
+    def __init__(
+        self,
+    ):
         super().__init__()
         self.__game_phase = Game_Phases.SETUP
 
@@ -129,9 +131,13 @@ class GameModel(QObject):
         self.__player_turn = Players(self.__player_turn.value ^ 1)
         self.turnChanged.emit(self.__player_turn.value)
 
-    def new_game(self, size: int) -> None:
+    def new_game(
+        self, size: int, p1_name: str = "Player 1", p2_name: str = "Player 2"
+    ) -> None:
         """Initializes a new game"""
         self.__size: int = size
+        self.__p1_name: str = p1_name
+        self.__p2_name: str = p2_name
         self.__player_turn: Players = Players.PLAYER1
         self.__game_phase: Game_Phases = Game_Phases.IN_PROGRESS
         self.__p1_score: int = 0
@@ -144,6 +150,8 @@ class GameModel(QObject):
         """Serialzies the game state into a dict"""
         return {
             "size": self.__size,
+            "p1_name": self.__p1_name,
+            "p2_name": self.__p2_name,
             "player_turn": self.__player_turn.value,
             "game_phase": self.__game_phase.value,
             "p1_score": self.__p1_score,
@@ -155,6 +163,8 @@ class GameModel(QObject):
         """Constructs the game state from a dict"""
         try:
             self.__size = game_data["size"]
+            self.__p1_name = game_data.get("p1_name", "Player 1")
+            self.__p2_name = game_data.get("p2_name", "Player 2")
             self.__player_turn = Players(game_data["player_turn"])
             self.__game_phase = Game_Phases(game_data["game_phase"])
             self.__p1_score = game_data["p1_score"]
@@ -185,6 +195,14 @@ class GameModel(QObject):
     @property
     def current_player(self) -> int:
         return self.__player_turn.value
+
+    @property
+    def p1_name(self) -> str:
+        return self.__p1_name
+
+    @property
+    def p2_name(self) -> str:
+        return self.__p2_name
 
     @property
     def p1_score(self) -> int:

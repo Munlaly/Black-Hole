@@ -8,7 +8,7 @@ import persistence
 @pytest.fixture
 def mock_model() -> GameModel:
     model: GameModel = GameModel()
-    model.new_game(5)
+    model.new_game(5, "Alice", "Bob")
     return model
 
 
@@ -27,6 +27,10 @@ def test_model_serialize(mock_model: GameModel) -> None:
 
     # size is 5
     assert serialized_state["size"] == 5
+    # Player1 is Alice
+    assert serialized_state["p1_name"] == "Alice"
+    # Player2 is Bob
+    assert serialized_state["p2_name"] == "Bob"
     # It's Player1's turn
     assert serialized_state["player_turn"] == Players.PLAYER1.value
     # Game phase is IN_PROGRESS
@@ -87,6 +91,8 @@ def test_model_deserialize(mock_model: GameModel) -> None:
 
     #  Verify the states match exactly
     assert loaded_model.size == mock_model.size
+    assert loaded_model.p1_name == "Alice"
+    assert loaded_model.p2_name == "Bob"
     assert loaded_model.current_player == mock_model.current_player
     assert loaded_model.p1_score == mock_model.p1_score
     assert loaded_model.p2_score == mock_model.p2_score

@@ -79,7 +79,7 @@ class MainWindow(
     def __start_new_game(self, size: int, p1_name: str, p2_name: str):
         """Triggers when new game starts"""
 
-        self.__model.new_game(size)
+        self.__model.new_game(size, p1_name, p2_name)
 
         self.__game_board.generate_board(p1_name, p2_name)
 
@@ -93,7 +93,9 @@ class MainWindow(
             success = self.__model.deserialize(game_data)
 
             if success:
-                self.__game_board.generate_board("Player 1", "Player 2")
+                self.__game_board.generate_board(
+                    self.__model.p1_name, self.__model.p2_name
+                )
                 self.__layout.setCurrentIndex(Screens.GAME_BOARD.value)
                 return
 
@@ -103,7 +105,9 @@ class MainWindow(
     def __handle_game_over(self, winner_value: int):
         """Triggered when the model emits the gameOver signal."""
         winner_name = (
-            "Player 1" if winner_value == Players.PLAYER1.value else "Player 2"
+            self.__model.p1_name
+            if winner_value == Players.PLAYER1.value
+            else self.__model.p2_name
         )
 
         # Show a popup message
