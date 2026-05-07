@@ -50,10 +50,10 @@ class GameModel(QObject):
             for row in range(self.__size)
         ]
 
-    def move_ship(self, start_pos: tuple[int, int], direction: tuple[int, int]) -> None:
+    def move_ship(self, start_pos: tuple[int, int], direction: tuple[int, int]) -> bool:
         """Moves the ship"""
         if self.__game_phase != Game_Phases.IN_PROGRESS:
-            return
+            return False
 
         start_r, start_c = start_pos
         d_row, d_col = direction
@@ -67,7 +67,7 @@ class GameModel(QObject):
             self.__player_turn == Players.PLAYER2
             and cell_val != Cell_Types.PLAYER2_SHIP
         ):
-            return
+            return False
 
         # Moved the ship to the selected direction until possible
         curr_r, curr_c = start_r, start_c
@@ -91,7 +91,7 @@ class GameModel(QObject):
                 break
 
         if curr_r == start_r and curr_c == start_c:
-            return
+            return False
 
         # Update ship position and send shipMoved signal to View
         moving_ship = self.__board[start_r][start_c]
@@ -103,6 +103,8 @@ class GameModel(QObject):
         self.shipMoved.emit(start_pos, (curr_r, curr_c))
 
         self.__evaluate_move(fell_in_hole, (curr_r, curr_c))
+
+        return True
 
     def __evaluate_move(self, fell_in_hole: bool, destination: tuple[int, int]) -> None:
         """Updates the player scores, checks for winner and flips turn"""
@@ -183,6 +185,14 @@ class GameModel(QObject):
     @property
     def current_player(self) -> int:
         return self.__player_turn.value
+
+    @property
+    def p1_score(self) -> int:
+        return self.__p1_score
+
+    @property
+    def p2_score(self) -> int:
+        return self.__p2_score
 
     def __getitem__(self, key: tuple[int, int]) -> Cell_Types:
         row, col = key
