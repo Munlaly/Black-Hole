@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 
 from run import run
-import persistence
+from persistence import Persistent, JsonPersistence
 
 
 class WelcomeScreen(QWidget):
@@ -171,6 +171,8 @@ class LoadScreen(QWidget):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
 
+        self.__data_manager: Persistent = JsonPersistence()
+
         # Create Widgets
         self.__title: QLabel = QLabel("Select game to load!", self)
         self.__save_list: QListWidget = QListWidget(self)
@@ -213,7 +215,7 @@ class LoadScreen(QWidget):
     def update_list(self) -> None:
         """Updates the list of the save files by recreating the list."""
         self.__save_list.clear()
-        saves = persistence.get_save_list()
+        saves = self.__data_manager.get_save_list()
         self.__save_list.addItems(saves)
 
     def __load(self):
