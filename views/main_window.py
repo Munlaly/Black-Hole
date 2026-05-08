@@ -68,6 +68,13 @@ class MainWindow(
         self.__setup_screen.startGameClicked.connect(self.__start_new_game)
         self.__load_screen.loadGameClicked.connect(self.__load_game)
 
+        self.__setup_screen.backClicked.connect(
+            lambda: self.__layout.setCurrentIndex(Screens.WELCOME.value)
+        )
+        self.__load_screen.backClicked.connect(
+            lambda: self.__layout.setCurrentIndex(Screens.WELCOME.value)
+        )
+
         self.__game_board.saveGameClicked.connect(self.__show_save_screen)
         self.__game_board.mainMenuClicked.connect(self.__request_main_menu)
 

@@ -78,6 +78,7 @@ class SetupScreen(QWidget):
 
     # Signal
     startGameClicked = Signal(int, str, str)
+    backClicked = Signal()
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
@@ -101,6 +102,7 @@ class SetupScreen(QWidget):
         self.__size_input.setSingleStep(2)
 
         self.__start_btn: QPushButton = QPushButton("Start Game", self)
+        self.__back_btn: QPushButton = QPushButton("Back", self)
 
         # Style Widgets
         title_font = self.__title.font()
@@ -121,24 +123,29 @@ class SetupScreen(QWidget):
             label.setFont(label_font)
 
         # Add widgets lo layout
-        self.__main_layout: QVBoxLayout = QVBoxLayout()
-        self.__main_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.__layout: QVBoxLayout = QVBoxLayout()
+        self.__layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.__form_layout: QFormLayout = QFormLayout()
         self.__form_layout.addRow(self.__p1_label, self.__p1_input)
         self.__form_layout.addRow(self.__p2_label, self.__p2_input)
         self.__form_layout.addRow(self.__size_label, self.__size_input)
 
-        self.__main_layout.addWidget(self.__title)
-        self.__main_layout.addLayout(self.__form_layout)
+        self.__btn_layout: QHBoxLayout = QHBoxLayout()
+        self.__btn_layout.addWidget(self.__back_btn)
+        self.__btn_layout.addWidget(self.__start_btn)
 
-        self.__main_layout.addSpacing(20)
-        self.__main_layout.addWidget(self.__start_btn)
+        self.__layout.addWidget(self.__title)
+        self.__layout.addLayout(self.__form_layout)
 
-        self.setLayout(self.__main_layout)
+        self.__layout.addSpacing(20)
+        self.__layout.addLayout(self.__btn_layout)
+
+        self.setLayout(self.__layout)
 
         # Connect Signals
         self.__start_btn.clicked.connect(self.__submit)
+        self.__back_btn.clicked.connect(self.backClicked.emit)
 
     def __submit(self):
         """Reads the inputs and emits the signal."""
@@ -169,6 +176,7 @@ class SetupScreen(QWidget):
 class LoadScreen(QWidget):
     # Signal
     loadGameClicked = Signal(str)
+    backClicked = Signal()
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
@@ -178,6 +186,7 @@ class LoadScreen(QWidget):
         # Create Widgets
         self.__title: QLabel = QLabel("Select game to load!", self)
         self.__save_list: QListWidget = QListWidget(self)
+        self.__back_btn: QPushButton = QPushButton("Back", self)
         self.__load_btn: QPushButton = QPushButton("Load Game", self)
 
         # Style Widgets
@@ -201,18 +210,23 @@ class LoadScreen(QWidget):
         )
 
         # Add Widgets to layout
+        self.__btn_layout: QHBoxLayout = QHBoxLayout()
+        self.__btn_layout.addWidget(self.__back_btn)
+        self.__btn_layout.addWidget(self.__load_btn)
+
         self.__layout: QLayout = QVBoxLayout()
         self.__layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.__layout.addWidget(self.__title)
         self.__layout.addWidget(self.__save_list)
         self.__layout.addSpacing(20)
-        self.__layout.addWidget(self.__load_btn)
+        self.__layout.addLayout(self.__btn_layout)
 
         self.setLayout(self.__layout)
 
         # Connect signal
         self.__load_btn.clicked.connect(self.__load)
+        self.__back_btn.clicked.connect(self.backClicked.emit)
 
     def update_list(self) -> None:
         """Updates the list of the save files by recreating the list."""
