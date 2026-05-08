@@ -15,13 +15,6 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QPaintEvent, QPainter, QLinearGradient, QColor
 
-# Remove later
-import sys
-from pathlib import Path
-
-sys.path.append(str(Path(__file__).parent.parent))
-
-from run import run
 from persistence import Persistent, JsonPersistence
 
 
@@ -347,7 +340,3 @@ class SaveScreen(QWidget):
         gradient.setColorAt(0.5, QColor("#000000"))
         gradient.setColorAt(1.0, QColor("#1f102a"))
         painter.fillRect(self.rect(), gradient)
-
-
-if __name__ == "__main__":
-    run(LoadScreen)

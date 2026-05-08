@@ -2,17 +2,13 @@ from PySide6.QtWidgets import QWidget, QStackedLayout, QDialog, QMessageBox
 from PySide6.QtGui import QColor, QIcon, QPaintEvent, QPainter, QLinearGradient
 from PySide6.QtCore import Signal, Qt
 
-import sys
 from pathlib import Path
 from enum import Enum
 
-sys.path.append(str(Path(__file__).parent.parent))
-
-from run import run
 from persistence import *
-from model import Game_Phases, GameModel, Players
-from menus import *
-from game_board import GameBoard
+from model import GameModel, Players
+from views.menus import *
+from views.game_board import GameBoard
 
 
 class Screens(Enum):
@@ -201,14 +197,3 @@ class MainWindow(
         else:
             # The game is already saved, send user to main menu
             self.__layout.setCurrentIndex(Screens.WELCOME.value)
-
-
-if __name__ == "__main__":
-
-    class TestApp(MainWindow):
-        def __init__(self):
-            test_model = GameModel()
-            test_persistence = JsonPersistence()
-            super().__init__(model=test_model, persistence=test_persistence)
-
-    run(TestApp)
