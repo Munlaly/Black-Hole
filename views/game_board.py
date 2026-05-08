@@ -77,11 +77,16 @@ class GameBoard(QWidget):
         self.__grid_layout = QGridLayout()
         self.__grid_layout.setSpacing(5)
 
+        self.__grid_wrapper = QHBoxLayout()
+        self.__grid_wrapper.addStretch()
+        self.__grid_wrapper.addLayout(self.__grid_layout)
+        self.__grid_wrapper.addStretch()
+
         # Add layouts
         self.setLayout(self.__layout)
         self.__layout.addLayout(self.__header_layout)
         self.__layout.addSpacing(30)
-        self.__layout.addLayout(self.__grid_layout)
+        self.__layout.addLayout(self.__grid_wrapper)
 
         # Connect buttons to signals
         self.__save_btn.clicked.connect(self.saveGameClicked.emit)
