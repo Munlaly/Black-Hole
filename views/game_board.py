@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QLayout,
 )
 
-from PySide6.QtCore import SIGNAL, Qt, QSize
+from PySide6.QtCore import SIGNAL, Qt, QSize, Signal
 from PySide6.QtGui import QPalette, QColor, QIcon
 
 import sys
@@ -25,6 +25,10 @@ from model import Cell_Types, GameModel, Players
 
 
 class GameBoard(QWidget):
+    # Signals
+    saveGameClicked = Signal()
+    mainMenuClicked = Signal()
+
     def __init__(self, model: GameModel, parent: QWidget | None = None):
         super().__init__(parent)
 
@@ -44,6 +48,8 @@ class GameBoard(QWidget):
         self.__p1_score_label = QLabel()
         self.__turn_label = QLabel()
         self.__p2_score_label = QLabel()
+        self.__save_btn = QPushButton("Save Game")
+        self.__menu_btn = QPushButton("Main Menu")
 
         # Style Header
         header_font = self.__turn_label.font()
@@ -58,9 +64,13 @@ class GameBoard(QWidget):
             label.setPalette(palette)
 
         # Add widgets to header
+        self.__header_layout.addWidget(self.__menu_btn)
+        self.__header_layout.addStretch()
         self.__header_layout.addWidget(self.__p1_score_label)
         self.__header_layout.addWidget(self.__turn_label)
         self.__header_layout.addWidget(self.__p2_score_label)
+        self.__header_layout.addStretch()
+        self.__header_layout.addWidget(self.__save_btn)
 
         # Grid
         self.__grid_layout = QGridLayout()
@@ -71,6 +81,10 @@ class GameBoard(QWidget):
         self.__layout.addLayout(self.__header_layout)
         self.__layout.addSpacing(30)
         self.__layout.addLayout(self.__grid_layout)
+
+        # Connect buttons to signals
+        self.__save_btn.clicked.connect(self.saveGameClicked.emit)
+        self.__menu_btn.clicked.connect(self.mainMenuClicked.emit)
 
     def __clear_grid(self):
         """Removes Everything from the grid."""

@@ -20,6 +20,7 @@ class Screens(Enum):
     SETUP = 1
     LOAD = 2
     GAME_BOARD = 3
+    SAVE = 4
 
 
 class MainWindow(
@@ -29,6 +30,7 @@ class MainWindow(
         super().__init__()
         self.__model = model
         self.__persistence = persistence
+        self.__quit_after_save: bool = False
 
         # Set window Style
         self.setWindowTitle("Black Hole")
@@ -41,6 +43,7 @@ class MainWindow(
         self.__setup_screen: SetupScreen = SetupScreen()
         self.__load_screen: LoadScreen = LoadScreen()
         self.__game_board: GameBoard = GameBoard(model=self.__model)
+        self.__save_screen: SaveScreen = SaveScreen()
 
         # Layout
         self.__layout: QStackedLayout = QStackedLayout()
@@ -50,6 +53,7 @@ class MainWindow(
         self.__layout.addWidget(self.__setup_screen)
         self.__layout.addWidget(self.__load_screen)
         self.__layout.addWidget(self.__game_board)
+        self.__layout.addWidget(self.__save_screen)
 
         self.__layout.setCurrentIndex(Screens.WELCOME.value)
 
@@ -63,6 +67,12 @@ class MainWindow(
 
         self.__setup_screen.startGameClicked.connect(self.__start_new_game)
         self.__load_screen.loadGameClicked.connect(self.__load_game)
+
+        self.__game_board.saveGameClicked.connect(self.__show_save_screen)
+        self.__game_board.mainMenuClicked.connect(self.__request_main_menu)
+
+        self.__save_screen.cancelClicked.connect(self.__handle_save_cancel)
+        self.__save_screen.saveConfirmed.connect(self.__execute_save)
 
         # Model Signals
         self.__model.gameOver.connect(self.__handle_game_over)
@@ -124,9 +134,66 @@ class MainWindow(
 
         clicked_button = msg.clickedButton()
         if msg.buttonRole(clicked_button) == QMessageBox.ButtonRole.AcceptRole:
-            self.__layout.setCurrentIndex(Screens.WELCOME.value)
+            self.__request_main_menu()
         else:
             pass
+
+    def __show_save_screen(self):
+        """Triggered when the game needs to be saved"""
+        self.__layout.setCurrentIndex(Screens.SAVE.value)
+
+    def __execute_save(self, filename: str):
+        """Takes the confirmed filename, serializes the model, and saves to saves directory."""
+        game_data = self.__model.serialize()
+        success = self.__persistence.save_game(filename, game_data)
+
+        if success:
+            QMessageBox.information(self, "Success", "Game saved successfully!")
+            self.__layout.setCurrentIndex(Screens.GAME_BOARD.value)
+            self.__model.mark_as_saved()
+
+            # Route them based on why the user is saving
+            if self.__quit_after_save:
+                self.__layout.setCurrentIndex(Screens.WELCOME.value)
+                self.__quit_after_save = False
+            else:
+                self.__layout.setCurrentIndex(Screens.GAME_BOARD.value)
+        else:
+            QMessageBox.critical(
+                self, "Error", "An unexpected error occurred while saving."
+            )
+
+    def __handle_save_cancel(self):
+        """Triggered if the user cancels out of the save screen."""
+        self.__quit_after_save = False
+        self.__layout.setCurrentIndex(Screens.GAME_BOARD.value)
+
+    def __request_main_menu(self):
+        """Triggered when user clicks Main Menu from the game board."""
+        if not self.__model.is_saved:
+            # The game has unsaved changes
+            reply = QMessageBox.question(
+                self,
+                "Unsaved Changes",
+                "You have unsaved changes. Do you want to save before leaving?",
+                QMessageBox.StandardButton.Save
+                | QMessageBox.StandardButton.Discard
+                | QMessageBox.StandardButton.Cancel,
+            )
+
+            if reply == QMessageBox.StandardButton.Save:
+                # Send user to the save screen
+                self.__quit_after_save = True
+                self.__show_save_screen()
+            elif reply == QMessageBox.StandardButton.Discard:
+                # Discard changes and send user to main menu
+                self.__layout.setCurrentIndex(Screens.WELCOME.value)
+            else:
+                # User clicked Cancel, leave user on game board
+                pass
+        else:
+            # The game is already saved, send user to main menu
+            self.__layout.setCurrentIndex(Screens.WELCOME.value)
 
 
 if __name__ == "__main__":

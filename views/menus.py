@@ -8,6 +8,8 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QFormLayout,
     QListWidget,
+    QMessageBox,
+    QHBoxLayout,
 )
 
 from PySide6.QtCore import Qt, Signal
@@ -237,6 +239,99 @@ class LoadScreen(QWidget):
         gradient.setColorAt(0.5, QColor("#000000"))
         gradient.setColorAt(1.0, QColor("#1f102a"))
 
+        painter.fillRect(self.rect(), gradient)
+
+
+class SaveScreen(QWidget):
+    # Signals
+    saveConfirmed = Signal(str)
+    cancelClicked = Signal()
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.__data_manager = JsonPersistence()
+
+        # Create Widgets
+        self.__title = QLabel("Save Game", self)
+        self.__name_label = QLabel("Enter Save Name:", self)
+        self.__name_input = QLineEdit(self)
+
+        self.__save_btn = QPushButton("Save", self)
+        self.__cancel_btn = QPushButton("Cancel", self)
+
+        # Style Widgets
+        title_font = self.__title.font()
+        title_font.setPointSize(36)
+        title_font.setBold(True)
+        self.__title.setFont(title_font)
+
+        palette = self.__title.palette()
+        palette.setColor(self.__title.foregroundRole(), QColor("#ffffff"))
+        self.__title.setPalette(palette)
+        self.__title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.__title.setContentsMargins(0, 0, 0, 30)
+
+        label_font = self.__name_label.font()
+        label_font.setPointSize(14)
+        self.__name_label.setFont(label_font)
+        self.__name_label.setPalette(palette)
+
+        # Layouts
+        self.__layout = QVBoxLayout()
+        self.__layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.__form_layout = QFormLayout()
+        self.__form_layout.addRow(self.__name_label, self.__name_input)
+
+        self.__btn_layout = QHBoxLayout()
+        self.__btn_layout.addWidget(self.__cancel_btn)
+        self.__btn_layout.addWidget(self.__save_btn)
+
+        self.__layout.addWidget(self.__title)
+        self.__layout.addLayout(self.__form_layout)
+        self.__layout.addSpacing(20)
+        self.__layout.addLayout(self.__btn_layout)
+
+        self.setLayout(self.__layout)
+
+        # Connect Signals
+        self.__save_btn.clicked.connect(self.__attempt_save)
+        self.__cancel_btn.clicked.connect(self.cancelClicked.emit)
+
+    def __attempt_save(self):
+        """Validates the input and checks for overwrites before emitting the signal."""
+        filename = self.__name_input.text().strip()
+
+        if not filename:
+            QMessageBox.warning(self, "Warning", "Please enter a save name.")
+            return
+
+        # Clean the filename
+        cleaned_name = self.__data_manager.clean_filename(filename)
+        existing_saves = self.__data_manager.get_save_list()
+
+        # Check for overwrite
+        if cleaned_name in existing_saves:
+            reply = QMessageBox.question(
+                self,
+                "Overwrite Save?",
+                f"A save file named '{cleaned_name}' already exists. Do you want to overwrite it?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            )
+
+            if reply == QMessageBox.StandardButton.No:
+                return
+
+        # If it's a new file or the user clicked clicked Yes, emit the signal
+        self.saveConfirmed.emit(cleaned_name)
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        """Fires whenever the window needs to be drawn."""
+        painter = QPainter(self)
+        gradient = QLinearGradient(0, 0, self.width(), self.height())
+        gradient.setColorAt(0.0, QColor("#0b0c10"))
+        gradient.setColorAt(0.5, QColor("#000000"))
+        gradient.setColorAt(1.0, QColor("#1f102a"))
         painter.fillRect(self.rect(), gradient)
 
 

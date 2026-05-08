@@ -110,6 +110,7 @@ class GameModel(QObject):
 
     def __evaluate_move(self, fell_in_hole: bool, destination: tuple[int, int]) -> None:
         """Updates the player scores, checks for winner and flips turn"""
+        self.__is_saved = False
         if fell_in_hole:
             if self.__player_turn == Players.PLAYER1:
                 self.__p1_score += 1
@@ -142,6 +143,7 @@ class GameModel(QObject):
         self.__game_phase: Game_Phases = Game_Phases.IN_PROGRESS
         self.__p1_score: int = 0
         self.__p2_score: int = 0
+        self.__is_saved: bool = True
 
         self.__generate_board()
         self.boardReset.emit(size, self.__board, self.__player_turn.value)
@@ -176,6 +178,7 @@ class GameModel(QObject):
 
             self.boardReset.emit(self.__size, self.__board, self.__player_turn.value)
 
+            self.__is_saved = True
             return True
 
         except KeyError as e:
@@ -187,6 +190,10 @@ class GameModel(QObject):
         except Exception as e:
             print(f"An unexpected error occurred while loading: {e}")
             return False
+
+    def mark_as_saved(self) -> None:
+        """Called by the Controller after successfully saving to disk."""
+        self.__is_saved = True
 
     @property
     def size(self) -> int:
@@ -215,3 +222,7 @@ class GameModel(QObject):
     def __getitem__(self, key: tuple[int, int]) -> Cell_Types:
         row, col = key
         return self.__board[row][col]
+
+    @property
+    def is_saved(self) -> bool:
+        return self.__is_saved
