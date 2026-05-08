@@ -242,7 +242,7 @@ class LoadScreen(QWidget):
             selected_game = selected_items[0].text()
             self.loadGameClicked.emit(selected_game)
         else:
-            print("Please select a save file first!")
+            QMessageBox.warning(self, "Warning", "Please select a save file first!")
 
     def paintEvent(self, event: QPaintEvent) -> None:
         """Fires whenever the window needs to be drawn."""

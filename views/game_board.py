@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QLabel,
     QLayout,
+    QMessageBox,
 )
 
 from PySide6.QtCore import SIGNAL, Qt, QSize, Signal
@@ -165,8 +166,9 @@ class GameBoard(QWidget):
                 self.__selected_cell = None
                 self.update_view()
             else:
-                # Add QMessageBox later
-                print("Invalid move! ")
+                QMessageBox.information(
+                    self, "Invalid Move", "That move is not allowed."
+                )
                 self.__selected_cell = None
                 self.__buttons[start_pos[0]][start_pos[1]].setStyleSheet(
                     "background-color: rgba(255, 255, 255, 0.05);"
